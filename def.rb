@@ -11,13 +11,6 @@ def gen_ray_makefile()
   File.write("makefile", ray_make_contents)
 end
 
-
-def gen_ray_linux_makefile()
-  ray_make_contents = File.read("#{__dir__}/cpp/raylib/linux_make.txt")
-  File.write("new_CPP_raylib_project/makefile", ray_make_contents)
-end
-
-
 def gen_opengl_makefile_mac()
   make_contents = File.read("#{__dir__}/cpp/opengl/make_mac.txt")
   File.write("makefile", make_contents)
@@ -58,11 +51,12 @@ def make_terminal_CPP()
   make_contents = File.read("#{__dir__}/cpp/terminal/makefile.txt")
 
   Dir.mkdir('new_CPP_terminal_project')
+
   Dir.mkdir('new_CPP_terminal_project/src')
   Dir.mkdir('new_CPP_terminal_project/include')
 
   File.write("new_CPP_terminal_project/src/main.cpp", cpp_main_contents)
-  File.write("new_CPP_terminal_project/include/main.hpp", hpp_contents)
+  File.write("new_CPP_terminal_project/include/main.h", hpp_contents)
   File.write("new_CPP_terminal_project/makefile", make_contents)
 end
 
@@ -79,25 +73,8 @@ def make_ray_CPP()
 
   File.write("new_CPP_raylib_project/src/engine.cpp", ray_engine_contents)
   File.write("new_CPP_raylib_project/src/main.cpp", ray_main_contents)
-  File.write("new_CPP_raylib_project/include/main.hpp", ray_header_contents)
+  File.write("new_CPP_raylib_project/include/main.h", ray_header_contents)
   File.write("new_CPP_raylib_project/makefile", make_contents)
-end
-
-
-def make_ray_CPP_linux()
-  ray_main_contents = File.read("#{__dir__}/cpp/raylib/main.txt")
-  ray_engine_contents = File.read("#{__dir__}/cpp/raylib/engine.txt")
-  ray_header_contents = File.read("#{__dir__}/cpp/raylib/header.txt")
-  make_contents = File.read("#{__dir__}/cpp/raylib/linux_make.txt")
-
-  Dir.mkdir('new_CPP_raylib_project_linux')
-  Dir.mkdir('new_CPP_raylib_project_linux/src')
-  Dir.mkdir('new_CPP_raylib_project_linux/include')
-
-  File.write("new_CPP_raylib_project_linux/src/engine.cpp", ray_engine_contents)
-  File.write("new_CPP_raylib_project_linux/src/main.cpp", ray_main_contents)
-  File.write("new_CPP_raylib_project_linux/include/main.hpp", ray_header_contents)
-  File.write("new_CPP_raylib_project_linux/makefile", make_contents)
 end
 
 
@@ -111,7 +88,7 @@ def make_opengl_mac()
   Dir.mkdir("new_openGL_project_mac/include")
 
   File.write("new_openGL_project_mac/src/main.cpp", gl_main_contents)
-  File.write("new_openGL_project_mac/include/main.hpp", gl_header_contents)
+  File.write("new_openGL_project_mac/include/main.h", gl_header_contents)
   File.write("new_openGL_project_mac/makefile", make_contents)
 end
 
@@ -125,7 +102,7 @@ def make_opengl_linux()
   Dir.mkdir("new_openGL_project_linux/include")
 
   File.write("new_openGL_project_linux/src/main.cpp", gl_main_contents)
-  File.write("new_openGL_project_linux/include/main.hpp", gl_header_contents)
+  File.write("new_openGL_project_linux/include/main.h", gl_header_contents)
   File.write("new_openGL_project_linux/makefile", make_contents)
 end
 

@@ -1,23 +1,92 @@
 CXX = g++
 
-CXXFLAGS = -Wall -std=c++23 -Iinclude -I/opt/homebrew/include
+CXXFLAGS = -Wall -Wextra -Wpedantic -std=c++23 \
+           -Iinclude \
+           -Wno-unused-const-variable \
+           -Wno-unused-parameter \
+           -Wno-switch \
+           -Wno-logical-op-parentheses \
+           -Wno-sign-compare
 
-LDFLAGS = -L/opt/homebrew/lib -lraylib \
-          -lbox2d \
-          -framework OpenGL \
-          -framework Cocoa \
-          -framework IOKit \
-          -framework CoreVideo
+# Sanitizers
+# SANITIZERS = -fsanitize=address,undefined -g
 
-TARGET = main
+CXXFLAGS += $(SANITIZERS)
+LDFLAGS  += $(SANITIZERS)
+
+TARGET = bin/software
+BUILD  = build
 
 SRC = $(shell find src -name "*.cpp")
+OBJ = $(patsubst src/%.cpp,$(BUILD)/%.o,$(SRC))
+DEP = $(OBJ:.o=.d)
 
-all:
-	$(CXX) $(CXXFLAGS) $(SRC) -o $(TARGET) $(LDFLAGS)
+UNAME_S := $(shell uname -s)
 
+# Platform configuration
+ifeq ($(UNAME_S), Darwin)
+
+    BREW_PREFIX := $(shell brew --prefix 2>/dev/null)
+
+    # Homebrew libraries and headers
+    CXXFLAGS += -I$(BREW_PREFIX)/include
+    LDFLAGS  += -L$(BREW_PREFIX)/lib
+
+    # Box3D
+    BOX3D_PREFIX = /opt/homebrew/box3d
+    CXXFLAGS += -I$(BOX3D_PREFIX)/include
+    LDFLAGS  += -L$(BOX3D_PREFIX)/lib
+
+    # Libraries
+    LDFLAGS += -lraylib \
+                -lbox2d \
+                -lbox3d \
+                -framework CoreVideo \
+                -framework IOKit \
+                -framework Cocoa \
+                -framework GLUT \
+                -framework OpenGL
+
+else ifeq ($(UNAME_S), Linux)
+
+    # Libraries
+    LDFLAGS += -lraylib \
+                -lbox2d \
+                -lbox3d \
+                -lGL \
+                -lm \
+                -lpthread \
+                -ldl \
+                -lrt \
+                -lX11
+
+else
+
+    $(error Unsupported operating system: $(UNAME_S))
+
+endif
+
+.PHONY: all run clean
+
+all: $(TARGET)
+
+# Link
+$(TARGET): $(OBJ)
+	@mkdir -p $(dir $@)
+	$(CXX) $(OBJ) -o $@ $(LDFLAGS)
+
+# Compile
+$(BUILD)/%.o: src/%.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+# Dependencies
+-include $(DEP)
+
+# Run
 run: all
 	./$(TARGET)
 
+# Clean
 clean:
-	rm -f $(TARGET)
+	rm -rf $(BUILD) $(TARGET)
